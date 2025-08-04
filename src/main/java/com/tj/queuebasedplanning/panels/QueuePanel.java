@@ -65,7 +65,6 @@ public class QueuePanel extends JPanel {
 	private JButton removeSelectedItemButton;
 	private JButton archiveSelectedItemButton;
 	private JButton editSelectedItemButton;
-	private JButton moveSelectedItemToBackOfQueueButton;
 
 	//Lists
 	private JList<String> queueItemsList;
@@ -188,19 +187,6 @@ public class QueuePanel extends JPanel {
 			}
 		});
 
-		moveSelectedItemToBackOfQueueButton = new JButton("Move Selected Item to Back of Queue");
-		moveSelectedItemToBackOfQueueButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-		moveSelectedItemToBackOfQueueButton.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				currentQueueItems = parent.getCurrentQueueItems();
-				performItemOperation("move");
-				parent.setCurrentQueueItems(currentQueueItems);
-				parent.saveChanges();
-
-				updateButtonStates();
-			}
-		});
-
 		editSelectedItemButton = new JButton("Edit Selected Item");
 		editSelectedItemButton.setAlignmentX(Component.CENTER_ALIGNMENT);
 		editSelectedItemButton.addActionListener(new ActionListener() {
@@ -255,7 +241,6 @@ public class QueuePanel extends JPanel {
 
 		operationPanel.add(addItemButton);
 		operationPanel.add(archiveSelectedItemButton);
-		operationPanel.add(moveSelectedItemToBackOfQueueButton);
 		operationPanel.add(editSelectedItemButton);
 		operationPanel.add(removeSelectedItemButton);
 		operationPanel.add(settingsButton);
@@ -285,8 +270,8 @@ public class QueuePanel extends JPanel {
 		getUpdatedSettings();
 		queueItemsPanel.removeAll();
 
-		currentQueueItems = parent.getCurrentQueueItems();
-		archivedItems = parent.getArchivedItems();
+		currentQueueItems = parent.getCurrentQueueItems().stream().sorted((item1, item2) -> item1.getName().compareTo(item2.getName())).toList();
+		archivedItems = parent.getArchivedItems().stream().filter(i -> i != null).sorted((item1, item2) -> item1.getName().compareTo(item2.getName())).toList();
 
 		if (archiveMode) {
 			displayedItems = archivedItems.subList(0, Math.min(displayedArchivedItemsCount, archivedItems.size()));
@@ -349,17 +334,14 @@ public class QueuePanel extends JPanel {
 
 		if (itemsSelectedCount == 1) {
 			archiveSelectedItemButton.setEnabled(true);
-			moveSelectedItemToBackOfQueueButton.setEnabled(true);
 			removeSelectedItemButton.setEnabled(true);
 			editSelectedItemButton.setEnabled(true);
 		} else if (itemsSelectedCount > 1) {
 			archiveSelectedItemButton.setEnabled(true);
-			moveSelectedItemToBackOfQueueButton.setEnabled(true);
 			removeSelectedItemButton.setEnabled(true);
 			editSelectedItemButton.setEnabled(false);
 		} else {
 			archiveSelectedItemButton.setEnabled(false);
-			moveSelectedItemToBackOfQueueButton.setEnabled(false);
 			removeSelectedItemButton.setEnabled(false);
 			editSelectedItemButton.setEnabled(false);
 		}
